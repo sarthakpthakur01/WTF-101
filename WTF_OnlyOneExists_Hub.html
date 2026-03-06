@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>001 / 001 — WHAT THE FLEX</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Bebas+Neue&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ede6;
+    --gold: #c9a84c;
+    --red: #8b1a1a;
+    --dim: #2a2a2a;
+    --grain: rgba(255,255,255,0.03);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+  }
+
+  .nav-serial {
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.3em;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px 40px 60px;
+    position: relative;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .serial-display {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(5rem, 20vw, 14rem);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 1.4s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+  }
+
+  .serial-display span {
+    color: var(--gold);
+  }
+
+  .hero-question {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+    color: rgba(240,237,230,0.5);
+    margin-top: 30px;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+    max-width: 600px;
+  }
+
+  .hero-tagline {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(1rem, 4vw, 1.8rem);
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-top: 50px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.5s forwards;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: rgba(240,237,230,0.25);
+    animation: pulse 2s ease infinite;
+  }
+
+  /* PHASE SECTIONS */
+  .phase {
+    padding: 100px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    border-top: 1px solid var(--dim);
+  }
+
+  .phase-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .phase-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.05em;
+    margin-bottom: 40px;
+    color: var(--white);
+  }
+
+  .phase-body {
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.8;
+    color: rgba(240,237,230,0.65);
+    max-width: 640px;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    margin-top: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 80px 1px 1fr;
+    gap: 0 30px;
+    padding-bottom: 50px;
+    position: relative;
+  }
+
+  .timeline-day {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.5rem;
+    color: var(--gold);
+    line-height: 1;
+    text-align: right;
+    padding-top: 2px;
+  }
+
+  .timeline-line {
+    background: var(--dim);
+    width: 1px;
+    position: relative;
+  }
+
+  .timeline-line::before {
+    content: '';
+    position: absolute;
+    top: 8px; left: -4px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--black);
+  }
+
+  .timeline-content {
+    padding-top: 2px;
+    padding-bottom: 20px;
+  }
+
+  .timeline-phase {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: rgba(201,168,76,0.6);
+    margin-bottom: 8px;
+  }
+
+  .timeline-heading {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .timeline-desc {
+    font-size: 0.75rem;
+    color: rgba(240,237,230,0.45);
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+  }
+
+  /* FATE CARDS */
+  .fate-section {
+    padding: 100px 40px;
+    border-top: 1px solid var(--dim);
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .fate-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin-top: 60px;
+  }
+
+  .fate-card {
+    padding: 50px 36px;
+    background: var(--dim);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .fate-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .fate-card:hover::before { transform: scaleX(1); }
+  .fate-card:hover { background: #1a1a1a; }
+
+  .fate-number {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 5rem;
+    line-height: 1;
+    color: rgba(201,168,76,0.12);
+    position: absolute;
+    top: 20px; right: 24px;
+  }
+
+  .fate-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    color: var(--white);
+  }
+
+  .fate-body {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(240,237,230,0.55);
+  }
+
+  .fate-consequence {
+    margin-top: 24px;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* POLL */
+  .poll-section {
+    padding: 80px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    border-top: 1px solid var(--dim);
+  }
+
+  .poll-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .poll-question {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    margin-bottom: 50px;
+    color: var(--white);
+    max-width: 600px;
+    line-height: 1.4;
+  }
+
+  .poll-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 500px;
+  }
+
+  .poll-btn {
+    background: none;
+    border: 1px solid var(--dim);
+    color: var(--white);
+    padding: 18px 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .poll-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    z-index: 0;
+  }
+
+  .poll-btn:hover::after { transform: translateX(0); }
+  .poll-btn:hover { color: var(--black); border-color: var(--gold); }
+  .poll-btn span { position: relative; z-index: 1; }
+
+  .poll-btn.voted {
+    border-color: var(--gold);
+    pointer-events: none;
+  }
+
+  .poll-btn.voted::after { transform: translateX(0); opacity: 0.15; }
+
+  .vote-bar-wrap {
+    margin-top: 4px;
+    height: 2px;
+    background: var(--dim);
+    overflow: hidden;
+    display: none;
+  }
+
+  .vote-bar {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 1s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .vote-pct {
+    font-size: 0.6rem;
+    color: var(--gold);
+    margin-top: 5px;
+    display: none;
+    letter-spacing: 0.2em;
+  }
+
+  /* CERTIFICATE */
+  .cert-section {
+    padding: 100px 40px;
+    border-top: 1px solid var(--dim);
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .certificate {
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 60px;
+    max-width: 580px;
+    position: relative;
+    background: linear-gradient(135deg, rgba(201,168,76,0.03) 0%, transparent 60%);
+  }
+
+  .certificate::before,
+  .certificate::after {
+    content: '✦';
+    position: absolute;
+    font-size: 0.8rem;
+    color: var(--gold);
+    opacity: 0.4;
+  }
+
+  .certificate::before { top: 16px; left: 20px; }
+  .certificate::after { bottom: 16px; right: 20px; }
+
+  .cert-brand {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    letter-spacing: 0.3em;
+    margin-bottom: 6px;
+  }
+
+  .cert-sub {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: rgba(201,168,76,0.6);
+    margin-bottom: 40px;
+  }
+
+  .cert-divider {
+    height: 1px;
+    background: rgba(201,168,76,0.2);
+    margin: 30px 0;
+  }
+
+  .cert-body {
+    font-family: 'IM Fell English', serif;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: rgba(240,237,230,0.65);
+  }
+
+  .cert-key-line {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--white);
+    margin: 30px 0;
+    line-height: 1.5;
+  }
+
+  .cert-serial {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-top: 40px;
+  }
+
+  .cert-sig {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .cert-sig-name {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: rgba(240,237,230,0.5);
+  }
+
+  .cert-wax {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: rgba(240,237,230,0.5);
+  }
+
+  /* CAPTIONS */
+  .captions-section {
+    padding: 100px 40px;
+    border-top: 1px solid var(--dim);
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .caption-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 60px;
+  }
+
+  .caption-card {
+    background: var(--dim);
+    padding: 36px 40px;
+    position: relative;
+  }
+
+  .caption-phase-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .caption-text {
+    font-family: 'IM Fell English', serif;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--white);
+    white-space: pre-line;
+  }
+
+  .caption-tags {
+    margin-top: 16px;
+    font-size: 0.65rem;
+    color: rgba(201,168,76,0.5);
+    letter-spacing: 0.1em;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: none;
+    border: 1px solid var(--dim);
+    color: rgba(240,237,230,0.3);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 40px 60px;
+    border-top: 1px solid var(--dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    letter-spacing: 0.1em;
+    line-height: 1;
+  }
+
+  .footer-serial {
+    font-size: 0.6rem;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    margin-top: 8px;
+  }
+
+  .footer-right {
+    text-align: right;
+    font-size: 0.6rem;
+    color: rgba(240,237,230,0.2);
+    letter-spacing: 0.2em;
+    line-height: 2;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.6; }
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.4; }
+    94% { opacity: 1; }
+    96% { opacity: 0.6; }
+    97% { opacity: 1; }
+  }
+
+  .flicker { animation: flicker 8s ease infinite; }
+
+  /* SCROLL REVEALS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    nav { padding: 16px 24px; }
+    .phase, .fate-section, .poll-section, .cert-section, .captions-section, footer {
+      padding-left: 24px; padding-right: 24px;
+    }
+    .certificate { padding: 36px 28px; }
+    .fate-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">WHAT THE FLEX</div>
+  <div class="nav-serial">001 / 001</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="serial-display flicker">001<br><span>/</span><br>001</div>
+  <p class="hero-question">"What happens when we make something we can never remake?"</p>
+  <div class="hero-tagline">1 Made. &nbsp; 0 Repeats.</div>
+  <div class="scroll-cue">↓ &nbsp; SCROLL &nbsp; ↓</div>
+</section>
+
+<!-- PHASE OVERVIEW -->
+<section class="phase">
+  <div class="phase-label reveal">CAMPAIGN OVERVIEW</div>
+  <h2 class="phase-title reveal">Only One<br>Exists.</h2>
+  <p class="phase-body reveal">
+    A single piece. One serial number. No copies, no rereleases, no second run.
+    This is not a drop. It is an event — built across four phases, each one feeding the next,
+    until a stranger decides the fate of the only thing like it in the world.
+  </p>
+
+  <div class="timeline reveal">
+
+    <div class="timeline-item">
+      <div class="timeline-day">01</div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-phase">PHASE 1 — DAYS 1–7</div>
+        <div class="timeline-heading">THE TEASER</div>
+        <div class="timeline-desc">
+          No product. No name. Only glimpses — texture, shadow, craft.
+          A single question released into the feed.
+          Serial number: 001 / 001.
+          "We made something we will never make again."
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-day">02</div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-phase">PHASE 2 — REVEAL DAY</div>
+        <div class="timeline-heading">THE REVEAL</div>
+        <div class="timeline-desc">
+          One 60-second video. One take. No cuts. The product emerges from darkness in a spotlight.
+          The community sees it for the first time.
+          The auction opens in 24 hours.
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-day">03</div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-phase">PHASE 3 — 72 HOURS</div>
+        <div class="timeline-heading">THE AUCTION</div>
+        <div class="timeline-desc">
+          Live bid updates every 12 hours. Community polls: what should the winner do?
+          The debate is the content. The argument is the campaign.
+          Everyone has an opinion. That's the point.
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-day">04</div>
+      <div class="timeline-line"></div>
+      <div class="timeline-content">
+        <div class="timeline-phase">PHASE 4 — FINALE</div>
+        <div class="timeline-heading">THE DECISION</div>
+        <div class="timeline-desc">
+          Winner revealed. Three choices presented.
+          Whatever they choose — it becomes the final piece of content.
+          The campaign doesn't end with a sale. It ends with a story.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FATE CARDS -->
+<section class="fate-section">
+  <div class="phase-label reveal">THE WINNER'S CHOICE</div>
+  <h2 class="phase-title reveal">Three Fates.<br>One Decision.</h2>
+  <p class="phase-body reveal">
+    The winner doesn't just own it. They decide what it becomes.
+    Presented as a formal contract. Three options. Each one final.
+  </p>
+
+  <div class="fate-cards">
+
+    <div class="fate-card reveal">
+      <div class="fate-number">I</div>
+      <div class="fate-title">Keep It</div>
+      <div class="fate-body">
+        You own the only piece ever made. It is yours permanently.
+        No copies will follow. The serial number 001 / 001 belongs to you alone.
+      </div>
+      <div class="fate-consequence">LEGACY → THE ONLY OWNER</div>
+    </div>
+
+    <div class="fate-card reveal">
+      <div class="fate-number">II</div>
+      <div class="fate-title">Destroy It</div>
+      <div class="fate-body">
+        You end the object. WTFlex films the destruction — slow, cinematic, respectful.
+        The myth becomes the product. It existed once and chose not to.
+      </div>
+      <div class="fate-consequence">LEGACY → THE MYTH</div>
+    </div>
+
+    <div class="fate-card reveal">
+      <div class="fate-number">III</div>
+      <div class="fate-title">Return It</div>
+      <div class="fate-body">
+        The piece enters the WTFlex permanent vault. No one wears it. No one sells it.
+        Your name is engraved on the case. It belongs to everyone — which means no one.
+      </div>
+      <div class="fate-consequence">LEGACY → THE ARTIFACT</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- POLL -->
+<section class="poll-section">
+  <div class="poll-label reveal">COMMUNITY DEBATE</div>
+  <p class="poll-question reveal">If you won — what would you do with the only one?</p>
+
+  <div class="poll-options" id="pollOptions">
+    <div>
+      <button class="poll-btn" onclick="vote(0)"><span>I — KEEP IT &nbsp;/&nbsp; OWN THE ONLY ONE</span></button>
+      <div class="vote-bar-wrap" id="bar0"><div class="vote-bar" id="vbar0"></div></div>
+      <div class="vote-pct" id="pct0"></div>
+    </div>
+    <div>
+      <button class="poll-btn" onclick="vote(1)"><span>II — DESTROY IT &nbsp;/&nbsp; MAKE IT MYTHICAL</span></button>
+      <div class="vote-bar-wrap" id="bar1"><div class="vote-bar" id="vbar1"></div></div>
+      <div class="vote-pct" id="pct1"></div>
+    </div>
+    <div>
+      <button class="poll-btn" onclick="vote(2)"><span>III — RETURN IT &nbsp;/&nbsp; LET IT BELONG TO ALL</span></button>
+      <div class="vote-bar-wrap" id="bar2"><div class="vote-bar" id="vbar2"></div></div>
+      <div class="vote-pct" id="pct2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="cert-section">
+  <div class="phase-label reveal">PHYSICAL ARTIFACT</div>
+  <h2 class="phase-title reveal">Certificate of<br>Authenticity.</h2>
+
+  <div class="certificate reveal">
+    <div class="cert-brand">WHAT THE FLEX</div>
+    <div class="cert-sub">WTF.RESEARCH &nbsp;/&nbsp; WTFLEX.IN</div>
+    <div class="cert-divider"></div>
+    <div class="cert-body">
+      This certifies that the object bearing serial number
+      001 / 001 is the only version of this piece ever produced
+      by WTFlex.
+    </div>
+    <div class="cert-key-line">
+      "It will not be reproduced.<br>
+      It will not be remade.<br>
+      It will not exist again."
+    </div>
+    <div class="cert-body">
+      This will never exist again.
+    </div>
+    <div class="cert-serial">001 / 001</div>
+    <div class="cert-sig">
+      <div class="cert-sig-name">WTF.research</div>
+      <div class="cert-wax">WTF</div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPTIONS -->
+<section class="captions-section">
+  <div class="phase-label reveal">CONTENT CAPTIONS</div>
+  <h2 class="phase-title reveal">Copy Ready<br>to Post.</h2>
+
+  <div class="caption-cards">
+
+    <div class="caption-card reveal">
+      <div class="caption-phase-tag">PHASE 1 — TEASER / DAY 1</div>
+      <button class="copy-btn" onclick="copyCaption(0)">COPY</button>
+      <div class="caption-text" id="cap0">We made something we will never make again.
+
+001 / 001.</div>
+    </div>
+
+    <div class="caption-card reveal">
+      <div class="caption-phase-tag">PHASE 2 — REVEAL DAY</div>
+      <button class="copy-btn" onclick="copyCaption(1)">COPY</button>
+      <div class="caption-text" id="cap1">001 / 001.
+
+One made.
+Zero repeats.
+The auction opens tomorrow.
+
+But here's the thing —
+you're not just buying it.
+You're deciding what it becomes.</div>
+      <div class="caption-tags">#WhatTheFlex #001of001 #OnlyOneExists</div>
+    </div>
+
+    <div class="caption-card reveal">
+      <div class="caption-phase-tag">PHASE 3 — AUCTION / LIVE UPDATE</div>
+      <button class="copy-btn" onclick="copyCaption(2)">COPY</button>
+      <div class="caption-text" id="cap2">CURRENT BID: ₹——,———
+TIME REMAINING: — hours
+
+001 / 001.
+
+If you won — keep it, destroy it, or return it?
+Drop your answer below.</div>
+      <div class="caption-tags">#WhatTheFlex #OnlyOneExists</div>
+    </div>
+
+    <div class="caption-card reveal">
+      <div class="caption-phase-tag">PHASE 4 — FINALE (DESTROY OUTCOME)</div>
+      <button class="copy-btn" onclick="copyCaption(3)">COPY</button>
+      <div class="caption-text" id="cap3">They destroyed it.
+
+It existed once. That was enough.
+
+001 / 001.
+WTF.research</div>
+    </div>
+
+    <div class="caption-card reveal">
+      <div class="caption-phase-tag">PHASE 4 — FINALE (VAULT OUTCOME)</div>
+      <button class="copy-btn" onclick="copyCaption(4)">COPY</button>
+      <div class="caption-text" id="cap4">It belongs to everyone now.
+
+Which means it belongs to no one.
+
+001 / 001.
+WTF.research</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">WHAT THE FLEX</div>
+    <div class="footer-serial">001 / 001 — 1 MADE. 0 REPEATS.</div>
+  </div>
+  <div class="footer-right">
+    WTF.RESEARCH<br>
+    WTFLEX.IN<br>
+    ONLY ONE EXISTS
+  </div>
+</footer>
+
+<script>
+  // SCROLL REVEAL
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // POLL
+  let votes = [47, 31, 22]; // seeded
+  let voted = false;
+
+  function vote(idx) {
+    if (voted) return;
+    voted = true;
+    votes[idx] += 1;
+    const total = votes.reduce((a, b) => a + b, 0);
+    const btns = document.querySelectorAll('.poll-btn');
+    btns.forEach((btn, i) => {
+      btn.classList.add('voted');
+      const pct = Math.round((votes[i] / total) * 100);
+      document.getElementById('bar' + i).style.display = 'block';
+      document.getElementById('pct' + i).style.display = 'block';
+      document.getElementById('pct' + i).textContent = pct + '% — ' + votes[i] + ' VOTES';
+      setTimeout(() => {
+        document.getElementById('vbar' + i).style.width = pct + '%';
+      }, 100);
+    });
+  }
+
+  // COPY CAPTIONS
+  function copyCaption(idx) {
+    const el = document.getElementById('cap' + idx);
+    const btns = document.querySelectorAll('.copy-btn');
+    navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+      btns[idx].textContent = 'COPIED';
+      setTimeout(() => btns[idx].textContent = 'COPY', 2000);
+    });
+  }
+</script>
+</body>
+</html>
